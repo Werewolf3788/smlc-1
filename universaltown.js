@@ -761,7 +761,7 @@ function smlcDirectoryIndex() {
 }
 function smlcDirectoryHrefFor(name) {
     const hit = window.smlcDirIndexCache && window.smlcDirIndexCache[smlcDirKey(name)];
-    return hit ? 'directory.html#' + encodeURIComponent(hit.id) : '';
+    return hit ? 'https://clay-county-business-directory.supportmylocalcommunity.com/' : '';
 }
 
 function attachUtmParameters(urlStr) {
