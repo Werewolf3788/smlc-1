@@ -13,7 +13,7 @@
      isn't a plain GET request.
    Any connection counts: Wi-Fi, cell data, a hotspot or Bluetooth tethering.
    ========================================================================== */
-var SMLC_SW_VERSION = 'smlc-v4';
+var SMLC_SW_VERSION = 'smlc-v5';   // v5: don't reuse opaque copies for CORS Firebase scripts
 var PAGES = 'smlc-pages-' + SMLC_SW_VERSION;
 var FILES = 'smlc-files-' + SMLC_SW_VERSION;
 var EXT = 'smlc-ext-' + SMLC_SW_VERSION;
@@ -22,10 +22,10 @@ var EXT_MAX = 250;
 // Saved on install so the app opens offline even before these pages were visited
 var CORE = [
     './', 'index.html', 'flora.html', 'louisville.html', 'clay-city.html', 'sailor-springs.html', 'xenia.html',
-    'https://clay-county-business-directory.supportmylocalcommunity.com/', 'gallery.html', 'update-gas.html', 'share-photos.html', 'install.html',
+    'directory.html', 'https://clay-county-business-directory.supportmylocalcommunity.com/', 'gallery.html', 'update-gas.html', 'share-photos.html', 'install.html',
     'universaltown.js', 'smlc-device-prefs.js', 'smlc-new-tab.js', 'smlc-app.js', 'smlc-stations.js', 'smlc-community.js',
     'smlc-bookmarks.js', 'smlc-photos-config.js', 'smlc-offers.js', 'home.css', 'index.css', 'flora.css', 'louisville.css', 'clay-city.css', 'sailor-springs.css', 'xenia.css',
-    'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+    'data/directory.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
 // Inside WordPress the SMLC Connect plugin sets these before this file: the WordPress page
@@ -80,6 +80,8 @@ function networkFirst(req, cacheName, ms) {
 function staleWhileRevalidate(req, cacheName, trim) {
     return caches.open(cacheName).then(function (cache) {
         return cache.match(req).then(function (hit) {
+            // an opaque (no-cors) copy can't answer a cors request (e.g. <script crossorigin>): the browser rejects it
+            if (hit && hit.type === 'opaque' && req.mode !== 'no-cors') hit = null;
             var net = fetch(req).then(function (res) {
                 if (res && (res.ok || res.type === 'opaque')) {
                     cache.put(req, res.clone());
