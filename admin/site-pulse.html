@@ -203,11 +203,6 @@
     ['update-gas', 'update-gas.html', 'Update Gas Prices', 'Visitors report local fuel prices.'],
     ['install', 'install.html', 'Install the App', 'How to add SMLC to a phone home screen.'],
     ['tct', 'tct.html', 'Traveling Computer Tech', 'Scott\'s computer repair page (Effingham).'],
-    ['full › flora', 'full/flora.html', 'Full: Flora', 'Older all-in-one town page versions (full/ folder).'],
-    ['full › louisville', 'full/louisville.html', 'Full: Louisville', 'Older all-in-one version.'],
-    ['full › clay-city', 'full/clay-city.html', 'Full: Clay City', 'Older all-in-one version.'],
-    ['full › sailor-springs', 'full/sailor-springs.html', 'Full: Sailor Springs', 'Older all-in-one version.'],
-    ['test › cc', 'test/cc.html', 'Test page', 'Test copy of a town page.'],
     ['', 'admin/images.html', 'Image Uploader (team)', 'Upload pictures and approve public photos. Not counted.'],
     ['', 'admin/team.html', 'Team tools (team)', 'Team sign-in tools. Not counted.'],
     ['', 'admin/ads-guide.html', 'Ads & Partners Guide (team)', 'How ads are priced, ad-blocker test, live partner check. Not counted.'],
@@ -216,7 +211,8 @@
   function drawInventory(views) {
     var rows = PAGES.map(function (p) {
       var v = p[0] && views ? (views[p[0]] || 0) : null;
-      return '<tr><td><a href="../' + p[1] + '" target="_blank" rel="noopener">' + esc(p[2]) + '</a><div class="muted">' + esc(p[1]) + '</div></td>' +
+      var href = /^https?:\/\//i.test(p[1]) ? p[1] : '../' + p[1];
+      return '<tr><td><a href="' + href + '" target="_blank" rel="noopener">' + esc(p[2]) + '</a><div class="muted">' + esc(p[1]) + '</div></td>' +
              '<td>' + esc(p[3]) + '</td><td class="n">' + (v === null ? '—' : fmt(v)) + '</td></tr>';
     }).join('');
     $('inventory').innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>Page</th><th>What it is</th><th class="n">Views</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
